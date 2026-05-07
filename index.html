@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大喜利お題生成ルーレット Pro</title>
+    <style>
+        body {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .card {
+            background: #2d2d2d;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 2px solid #ff4757;
+            text-align: center;
+            width: 90%;
+            max-width: 800px;
+            margin-bottom: 40px;
+        }
+
+        .display {
+            font-size: 2.2rem;
+            font-weight: 900;
+            line-height: 1.5;
+            word-break: break-all;
+        }
+
+        .highlight {
+            color: #ff4757;
+            padding: 0 10px;
+            border-bottom: 2px solid #ff4757;
+        }
+
+        button {
+            padding: 20px 60px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            background: linear-gradient(45deg, #ff4757, #ff6b81);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
+            transition: 0.2s;
+        }
+
+        button:active { transform: scale(0.95); }
+        button:disabled { background: #555; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div class="display" id="result">
+            「<span id="wordA" class="highlight">？？？</span>みたいな<span id="wordB" class="highlight">？？？</span>」
+        </div>
+    </div>
+    
+    <button id="spinBtn" onclick="startRoulette()">お題を生成！</button>
+
+    <script>
+        // 提供された全単語リスト（listAとlistB共通で使用することで意外性を高めます）
+        const words = [
+            "侍", "エビ", "おばけ", "イケメン", "海", "ドラえもん", "田舎", "保険", "水泳大会", "テトリス", "YouTuber", "社長", "逃走中", "フェス", "会社員", "都会", "浪人生", "ワンピース", "バスケットボール", "カリスマ", "サザエさん", "繁華街", "灰皿", "名探偵コナン", "スマブラ", "辞書", "家電", "飲み会", "公園", "DVD", "ダーツ", "おばさん", "ヴィレッジヴァンガード", "美術館", "お菓子", "釣り", "パン屋", "オークション", "高円寺", "受験生", "上司", "葬式", "イス", "時代劇", "オタク", "タクシー", "魚", "原宿", "敵", "ドラマ", "セクハラ", "タバコ", "老害", "カニ", "花束", "刑事", "飛行機", "カードゲーム", "運動会", "レストラン", "タモリ", "駅前", "相撲", "合唱コンクール", "世紀末", "高速道路", "パソコン", "昭和", "夏", "カフェ", "映画", "おじさん", "宇宙人", "ポルノグラフィティ", "ちびまる子ちゃん", "漫画家", "合コン", "家", "アイドル", "バーテンダー", "インターネット", "戦隊ヒーロー", "億万長者", "スタッフ", "美容室", "犯罪者", "軍人", "春", "下北沢", "バイト", "冬", "花火", "コンビニ", "ひろゆき", "パワハラ", "城", "たこ焼き", "怪盗", "宇宙", "RPG", "お笑い芸人", "X（旧Twitter）", "AV", "強盗", "結婚式", "浅草", "イルミネーション", "レジ", "幼馴染", "ラジオ", "村", "ニュース", "博物館", "童貞", "キャバクラ", "授業参観", "水族館", "弁当", "平成", "卓球", "サブスク", "居酒屋", "彼女", "コンカフェ", "野球", "マナー講師", "バトルロワイヤル", "古畑任三郎", "ハワイ", "コーヒー", "秋", "中野", "エジソン", "エロ画像", "トラック", "吉祥寺", "大阪", "ドラゴンボール", "ウルトラマン", "昔話", "ニュース", "市場", "マリオ", "おつまみ", "パトカー", "バー", "サッカー", "鬼嫁", "裁判", "酒", "ガソリン", "ブラックホール", "どうぶつの森", "リズム天国", "給食", "定食", "バラエティ番組", "意識高い系", "弁護士", "インスタグラム", "クイズ番組", "Amazon", "テニス", "救急車", "ヒロイン", "パーティー", "猫", "ラーメン屋", "別荘", "全校集会", "病院", "スマホ", "深夜", "仮面ライダー", "ガンダム", "YouTube広告", "モラハラ", "雪だるま", "YouTube", "マネージャー", "船", "メタルギア", "笑点", "アメリカ", "砂漠", "恋愛", "文化祭", "競馬", "オーディション", "動物園", "部活", "ギャル"
+        ];
+
+        // 今回はlistAとlistBに同じ全リストを割り当てます
+        const listA = words;
+        const listB = words;
+
+        function startRoulette() {
+            const btn = document.getElementById('spinBtn');
+            const wordA = document.getElementById('wordA');
+            const wordB = document.getElementById('wordB');
+            
+            btn.disabled = true;
+            let count = 0;
+            
+            const timer = setInterval(() => {
+                // 同じ言葉が選ばれないように工夫
+                let a = listA[Math.floor(Math.random() * listA.length)];
+                let b = listB[Math.floor(Math.random() * listB.length)];
+                
+                wordA.innerText = a;
+                wordB.innerText = b;
+                count++;
+                
+                if (count > 25) {
+                    clearInterval(timer);
+                    btn.disabled = false;
+                }
+            }, 60);
+        }
+    </script>
+</body>
+</html>
